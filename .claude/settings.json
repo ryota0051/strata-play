@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(uv run:*)",
+      "Bash(uv sync:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "PowerShell(uv run:*)",
+      "PowerShell(uv sync:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Edit(./.env)",
+      "Edit(./runs/**)",
+      "Bash(pip install:*)",
+      "Bash(git push --force:*)",
+      "PowerShell(pip install:*)",
+      "PowerShell(git push --force:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "PowerShell(git push:*)",
+      "PowerShell(git commit:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-sync python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_command.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-sync python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_edit.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --quiet --no-sync python \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_edit.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+# frontmatter の解析や hooks が LF を前提にしているため、改行は LF に統一する
+* text=auto eol=lf
+*.png binary
+*.jpg binary

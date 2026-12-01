@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# 秘密情報
+.env
+.env.*
+!.env.example
+
+# 実行ログ(記事に使うものは experiments/ から参照し、必要なら個別に残す)
+runs/*
+!runs/.gitkeep
+
+# yomiyasu の検査記録
+.yomiyasu/
+
+# Claude Code の個人設定
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,4 @@
+game: dungeon
+max_turns: 50
+temperature: 0.2
+system_prompt: configs/prompts/system.md
