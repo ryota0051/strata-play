@@ -1,17 +1,17 @@
 ---
 title: Qwen3.8-Flash-Nextが家庭用グラボで動いたので、迷路を解かせてみた(Strata)
 tags:
-  - Strata
+  - strata
   - Qwen3.8-Flash-Next
   - ローカルLLM
   - LLM
   - AIエージェント
 private: false
-updated_at: ''
-id: null
+updated_at: '2026-12-01T21:55:11+09:00'
+id: 5dff393019b54e615b7e
 organization_url_name: null
 slide: false
-ignorePublish: true
+ignorePublish: false
 posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---

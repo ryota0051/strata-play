@@ -14,7 +14,9 @@
 
 ## タイトル
 
-決定: 「75.8GBのQwen3.8-Flash-Nextが家庭用グラボで動いたので、迷路を解かせてみた(Strata)」(動機と中身の両方が入る。正は public/ の記事ファイルの frontmatter)
+決定: 「Qwen3.8-Flash-Nextが家庭用グラボで動いたので、迷路を解かせてみた(Strata)」(動機と中身の両方が入る。投稿前にユーザーが「75.8GBの」を外した。正は public/ の記事ファイルの frontmatter)
+
+公開: https://qiita.com/toypoo/items/5dff393019b54e615b7e(2026-12-01)
 
 検討した案:
 - ローカルLLM(Strata + Qwen3.8)に迷路を解かせたら、自分の位置を数え違えた(初稿。迷路の結果に軸が寄っていた)
