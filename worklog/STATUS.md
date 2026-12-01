@@ -8,10 +8,9 @@
 
 ## 次にやること
 
-1. 本文を `public/strata-local-llm-agent.md` に書く(章の見出しと材料の場所は入れてある)。Qiita CLI のログイン(`npx qiita login`)はユーザーが行う
+1. 本文 `public/strata-local-llm-agent.md` は ja-reviewer のレビュー(要修正5件、推奨)を反映済み(ignorePublish: true のまま)。次: ユーザーの通読 → /yomiyasu で推敲(任意) → 画像を Qiita にアップロードして URL を差し替え → ignorePublish を false にして投稿
 2. リポジトリは公開済み: https://github.com/ryota0051/strata-play(project-0003)。コミットの作者は noreply アドレス
-2. 本文を `article/draft.md` に書く
-3. (拡張)画像で盤面を渡す実験(EXP-005)。記事の最後の章か続編
+3. 続編: 画像で盤面を渡す実験(EXP-005: 大きい迷路を画像で、EXP-006: 視界2マスを画像で)。決めること: 履歴の画像を全部残すか最新だけにするか、画像に座標の目盛りを付けるか。この記事では8章の「今後」で触れるだけ
 
 ## これまでの実験(詳細は experiments/ と実験管理画面)
 
