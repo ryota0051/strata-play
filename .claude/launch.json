@@ -6,6 +6,12 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": ["run", "python", "-m", "http.server", "8765", "-d", "experiments"],
       "port": 8765
+    },
+    {
+      "name": "qiita-preview",
+      "runtimeExecutable": "npx.cmd",
+      "runtimeArgs": ["qiita", "preview"],
+      "port": 8888
     }
   ]
 }

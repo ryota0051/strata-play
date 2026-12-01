@@ -8,7 +8,7 @@
 
 ## 次にやること
 
-1. 記事の枠組みは作成済み(`article/outline.md`)。材料はほぼそろった。残りは記事の管理方法(TODO-6)の判断
+1. 本文を `public/strata-local-llm-agent.md` に書く(章の見出しと材料の場所は入れてある)。Qiita CLI のログイン(`npx qiita login`)はユーザーが行う
 2. リポジトリは公開済み: https://github.com/ryota0051/strata-play(project-0003)。コミットの作者は noreply アドレス
 2. 本文を `article/draft.md` に書く
 3. (拡張)画像で盤面を渡す実験(EXP-005)。記事の最後の章か続編
@@ -35,4 +35,4 @@ Strata(Qwen3.8-Flash-Next IQ3_XXS)はユーザーのターミナルで起動す�
 
 ## 未決定
 
-- 記事を Qiita CLI(`public/`)で管理するか、`article/` のままにするか
+- なし(記事の管理方法は Qiita CLI に決定: project-0004)

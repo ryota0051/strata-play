@@ -1,3 +1,11 @@
+# Node(Qiita CLI)
+node_modules/
+
+# Qiita CLI は preview / pull のたびに Qiita 上の自分の記事を public/ に保存する。
+# この記事のファイルだけを git の対象にし、ほかの記事と作業用の .remote/ は手元にだけ置く
+public/*
+!public/strata-local-llm-agent.md
+
 # Python
 __pycache__/
 *.py[cod]

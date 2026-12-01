@@ -17,7 +17,8 @@ summary: SSOT、領域の分け方、frontmatter、目次の生成、ADR と作�
 | 実験ノートが参照する実行ログ | `experiments/logs/` | `runs/` から写して git に含める。写したあとは編集しない |
 | その他の実行ログ | `runs/` | git の対象外。消してよい |
 | 実験環境 | `docs/llm/environment.md` | 常に最新に保つ |
-| 記事の原稿 | `article/` | 自由 |
+| 記事の枠組みと材料 | `article/` | 自由 |
+| 記事の本文(Qiita CLI) | `public/` | 投稿までは `ignorePublish: true`。投稿は `npx qiita publish`(project-0004) |
 
 ## SSOT
 
@@ -70,4 +71,4 @@ uv run python scripts/gen_index.py
 
 ## 日本語
 
-`docs/` と `article/` の文章は、yomiyasu の lint で確認します(日本語レビュー用エージェント `ja-reviewer`)。
+`docs/`、`article/`、`public/` の文章は、yomiyasu の lint で確認します(日本語レビュー用エージェント `ja-reviewer`)。

@@ -24,7 +24,7 @@ PROTECTED = {
 }
 
 # 公開する可能性のあるディレクトリ
-PUBLIC_DIRS = ("article/", "docs/", "experiments/", "README.md")
+PUBLIC_DIRS = ("article/", "public/", "docs/", "experiments/", "README.md")
 
 # 公開物に入れてはいけないもの
 SENSITIVE: list[tuple[str, str]] = [

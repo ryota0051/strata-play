@@ -28,7 +28,9 @@
       "Bash(git push:*)",
       "Bash(git commit:*)",
       "PowerShell(git push:*)",
-      "PowerShell(git commit:*)"
+      "PowerShell(git commit:*)",
+      "Bash(npx qiita publish:*)",
+      "PowerShell(npx qiita publish:*)"
     ]
   },
   "hooks": {

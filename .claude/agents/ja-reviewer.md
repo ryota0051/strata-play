@@ -1,6 +1,6 @@
 ---
 name: ja-reviewer
-description: docs/、experiments/、article/ の日本語の文章をレビューする。yomiyasu の lint で見直し候補を出し、意味の正確さと文書のルール(SSOT、領域の分離)も確認する。文章を書いたあと、記事を仕上げる前に使う。
+description: docs/、experiments/、article/、public/(Qiita 記事)の日本語の文章をレビューする。yomiyasu の lint で見直し候補を出し、意味の正確さと文書のルール(SSOT、領域の分離)も確認する。文章を書いたあと、記事を仕上げる前に使う。
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -9,14 +9,14 @@ model: sonnet
 
 ## 手順
 
-1. 対象のファイルを決める。指定がなければ `git diff --name-only` と `git status --short` から `docs/`、`experiments/`、`article/` の .md を選ぶ。
+1. 対象のファイルを決める。指定がなければ `git diff --name-only` と `git status --short` から `docs/`、`experiments/`、`article/`、`public/` の .md を選ぶ。
 2. 対象ごとに yomiyasu の lint を実行する。
 
    ```
    uv run python .claude/skills/yomiyasu/scripts/yomiyasu_lint.py --doc-type <種類> <ファイル>
    ```
 
-   種類は article/ なら `article`、docs/ なら `manual`、experiments/ なら `minutes` を目安にする。使える値は `--help` で確認する。
+   種類は article/ と public/ なら `article`、docs/ なら `manual`、experiments/ なら `minutes` を目安にする。使える値は `--help` で確認する。
 3. lint の候補を原文と照らし、本当に直すべきかを判断する。候補が0件でも意味が正しいとは限らないので、本文も読む。
 4. `docs/harness/doc-rules.md` のルールに沿っているかを確認する。
 

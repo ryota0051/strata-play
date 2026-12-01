@@ -78,6 +78,8 @@ def test_guard_command(command, blocked):
         ("docs/x.md", "token ghp_abcdefghijklmnopqrstuvwxyz", True),
         ("article/draft.md", "C:\\Users\\<ユーザー名>\\work", False),
         ("article/draft.md", "普通の本文です。", False),
+        ("public/strata-local-llm-agent.md", "C:\\Users\\taro\\work", True),
+        ("public/strata-local-llm-agent.md", "普通の本文です。", False),
         ("tests/x.py", "a.b@example.com", False),  # 公開対象外
     ],
 )

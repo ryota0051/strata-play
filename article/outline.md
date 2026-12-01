@@ -1,6 +1,6 @@
 # 記事の枠組み(Qiita)
 
-本文は `article/draft.md` に書く。この文書は章立て、各章で書くこと、材料の場所だけを持つ。数値や事実は材料の文書(docs/、experiments/)が正なので、ここには写さない。
+本文は Qiita CLI の記事ファイル `public/strata-local-llm-agent.md` に書く(project-0004)。この文書は章立て、各章で書くこと、材料の場所だけを持つ。数値や事実は材料の文書(docs/、experiments/)が正なので、ここには写さない。
 
 ## 記事の軸
 
@@ -106,7 +106,7 @@
 | ~~TODO-3~~ | 済み: 構成図、1ターンの流れ図、推論の上限の図(`article/materials/diagrams.md`) | 3、5 |
 | ~~TODO-4~~ | 済み: 生成速度は約150トークン/秒(同上) | 1、2 |
 | ~~TODO-5~~ | 済み: https://github.com/ryota0051/strata-play で公開 | 付録B |
-| TODO-6 | 記事の管理方法(Qiita CLI の `public/` か、`article/` のままか) | 全体 |
+| ~~TODO-6~~ | 済み: Qiita CLI を使う(project-0004)。本文は `public/strata-local-llm-agent.md` | 全体 |
 
 ## 書くときのルール
 
