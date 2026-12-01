@@ -18,12 +18,14 @@ def run(
     system_prompt: str,
     max_turns: int,
     runs_dir: Path = Path("runs"),
+    game_options: dict[str, Any] | None = None,
 ) -> tuple[EpisodeSummary, Path]:
     runs_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     log_path = runs_dir / f"{stamp}_{game_name}.jsonl"
+    game_options = game_options or {}
 
-    game = create_game(game_name)
+    game = create_game(game_name, **game_options)
     client = LLMClient(config)
 
     with log_path.open("w", encoding="utf-8") as f:
@@ -37,9 +39,11 @@ def run(
             {
                 "event": "meta",
                 "game": game_name,
+                "game_options": game_options,
                 "model": config.model,
                 "base_url": config.base_url,
                 "temperature": config.temperature,
+                "max_tokens": config.max_tokens,
                 "max_turns": max_turns,
                 "started_at": stamp,
             }

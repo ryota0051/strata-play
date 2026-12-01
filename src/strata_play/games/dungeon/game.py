@@ -5,26 +5,41 @@ from __future__ import annotations
 from typing import Any
 
 from strata_play.games.base import Game, StepResult, ToolSpec
+from strata_play.games.dungeon.maps import MAPS
 
-DEFAULT_MAP = """\
-#########
-#@..#...#
-#.#.#.#.#
-#.#...#k#
-#.#####.#
-#.......D
-#########"""
+DEFAULT_MAP = MAPS["default"]
 
 DIRECTIONS = {"north": (-1, 0), "south": (1, 0), "west": (0, -1), "east": (0, 1)}
 
 LEGEND = "記号: @=自分, #=壁, .=床, k=鍵, D=扉(鍵があれば通れる)"
+HIDDEN = "?"
 
 
 class DungeonGame(Game):
+    """鍵を拾って扉から脱出する。
+
+    map: MAPS のキー。map_text を渡すとそちらを使う(テスト用)
+    vision: 見える範囲(自分を中心に上下左右 vision マス)。None なら全体が見える
+    max_steps: この手数に達したら終了
+    """
+
     name = "dungeon"
 
-    def __init__(self, map_text: str = DEFAULT_MAP, max_steps: int = 100) -> None:
+    def __init__(
+        self,
+        map: str = "default",  # noqa: A002 (設定ファイルの項目名に合わせる)
+        vision: int | None = None,
+        max_steps: int = 100,
+        map_text: str | None = None,
+    ) -> None:
+        if map_text is None:
+            if map not in MAPS:
+                raise ValueError(f"未登録のマップです: {map} (登録済み: {sorted(MAPS)})")
+            map_text = MAPS[map]
+        if vision is not None and vision < 1:
+            raise ValueError("vision は 1 以上か None にしてください")
         self._map_text = map_text
+        self.vision = vision
         self.max_steps = max_steps
         self.reset()
 
@@ -43,13 +58,24 @@ class DungeonGame(Game):
                 return r, row.index(ch)
         raise ValueError(f"マップに {ch} がありません")
 
+    def _visible(self, r: int, c: int) -> bool:
+        if self.vision is None:
+            return True
+        return abs(r - self.pos[0]) <= self.vision and abs(c - self.pos[1]) <= self.vision
+
     def observe(self) -> str:
         rows = []
         for r, row in enumerate(self.grid):
-            line = "".join("@" if (r, c) == self.pos else ch for c, ch in enumerate(row))
+            line = "".join(
+                "@" if (r, c) == self.pos else (ch if self._visible(r, c) else HIDDEN)
+                for c, ch in enumerate(row)
+            )
             rows.append(line)
+        legend = LEGEND
+        if self.vision is not None:
+            legend += f", {HIDDEN}=見えない(自分から上下左右{self.vision}マスまでしか見えない)"
         status = f"鍵: {'持っている' if self.has_key else '持っていない'} / 手数: {self.steps}"
-        return "\n".join(rows) + f"\n{LEGEND}\n{status}"
+        return "\n".join(rows) + f"\n{legend}\n{status}"
 
     def tools(self) -> list[ToolSpec]:
         return [

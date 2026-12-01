@@ -24,10 +24,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXP_DIR = ROOT / "experiments"
 OUTPUT = EXP_DIR / "experiments.json"
 STATUSES = ("planned", "running", "done")
+# Strata が推論を打ち切るときに足す一文(docs/llm/decisions/llm-0002)
+CUT_MARKER = "I have thought about this long enough"
 
 
 def r3(x: float | None) -> float | None:
     return None if x is None else round(x, 3)
+
+
+def reasoning_cut(reasoning: str | None) -> bool | None:
+    return None if reasoning is None else CUT_MARKER in reasoning
 
 
 def load_events(path: Path) -> list[dict[str, Any]]:
@@ -53,6 +59,9 @@ def summarize_run(log_rel: str, events: list[dict[str, Any]]) -> dict[str, Any]:
                 "reasoning_tokens": details.get("reasoning_tokens"),
                 "cached_tokens": prompt_details.get("cached_tokens"),
                 "content": e.get("content"),
+                "reasoning": e.get("reasoning"),
+                # 推論が打ち切られたか(締めの一文の有無)。推論を記録していないログは None
+                "reasoning_cut": reasoning_cut(e.get("reasoning")),
                 "actions": [],
             }
         elif e["event"] == "step" and e["turn"] in turns:
@@ -75,7 +84,16 @@ def summarize_run(log_rel: str, events: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "log": log_rel,
         "meta": {
-            k: meta.get(k) for k in ("game", "model", "temperature", "max_turns", "started_at")
+            k: meta.get(k)
+            for k in (
+                "game",
+                "game_options",
+                "model",
+                "temperature",
+                "max_tokens",
+                "max_turns",
+                "started_at",
+            )
         },
         "has_observations": reset is not None,
         "initial_observation": reset["observation"] if reset else None,

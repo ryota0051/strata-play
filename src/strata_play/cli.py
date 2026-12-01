@@ -26,17 +26,23 @@ def main() -> None:
     game = args.game or cfg["game"]
     max_turns = args.max_turns or cfg["max_turns"]
     prompt = (ROOT / cfg["system_prompt"]).read_text(encoding="utf-8")
-    llm = LLMConfig.from_env(model=args.model, temperature=cfg.get("temperature"))
+    sampling = {"temperature": cfg.get("temperature"), "max_tokens": cfg.get("max_tokens")}
+    llm = LLMConfig.from_env(model=args.model, **sampling)
     if not llm.model:
         # 未指定ならサーバが提供しているモデルを使う(Strata は通常1つだけ提供する)
         models = LLMClient(llm).list_models()
         if not models:
             parser.error("サーバにモデルがありません。STRATA_MODEL か --model で指定してください")
-        llm = LLMConfig.from_env(model=models[0], temperature=cfg.get("temperature"))
+        llm = LLMConfig.from_env(model=models[0], **sampling)
+
+    # game_options は設定ファイルのゲーム用。--game で別のゲームにしたときは使わない
+    game_options = cfg.get("game_options") or {} if game == cfg["game"] else {}
 
     console = Console()
-    console.print(f"[bold]game[/]={game} model={llm.model} base_url={llm.base_url}")
-    summary, log_path = run(game, llm, prompt, max_turns, ROOT / "runs")
+    console.print(
+        f"[bold]game[/]={game} {game_options} model={llm.model} max_tokens={llm.max_tokens}"
+    )
+    summary, log_path = run(game, llm, prompt, max_turns, ROOT / "runs", game_options)
     console.print(summary)
     console.print(f"ログ: {log_path}")
 

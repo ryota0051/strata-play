@@ -9,6 +9,7 @@ model: qwen3.8-flash-next-iq3_xxs
 conditions:
   map: default
   temperature: 0.2
+  max_tokens: 1024
   max_turns: 50
   prompt: configs/prompts/system.md
 logs:
@@ -26,6 +27,7 @@ logs:
 - 環境: [docs/llm/environment.md](../docs/llm/environment.md) のとおり
 - マップは `DEFAULT_MAP`(`src/strata_play/games/dungeon/game.py`)
 - このログは観測の記録(agent-0002)より前のため、実験管理画面で再生できない
+- `max_tokens=1024` のため、推論は 512 トークンで打ち切られていた(llm-0002)。1ターン目の推論トークン 529 はこの上限による
 
 ## 結果
 

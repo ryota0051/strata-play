@@ -20,7 +20,8 @@ class LLMConfig:
     api_key: str
     model: str
     temperature: float = 0.2
-    max_tokens: int = 1024
+    # 推論を含む出力の上限。小さいと Strata が推論を途中で打ち切る(docs/llm/decisions/llm-0002)
+    max_tokens: int = 8192
 
     @classmethod
     def from_env(cls, **overrides: Any) -> LLMConfig:

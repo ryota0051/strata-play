@@ -53,6 +53,8 @@ def run_episode(
                 "event": "llm",
                 "turn": turn,
                 "content": msg.content,
+                # 推論の中身(Strata は reasoning_content で返す)。打ち切りの有無を後から確かめるため
+                "reasoning": (getattr(msg, "model_extra", None) or {}).get("reasoning_content"),
                 "tool_calls": [
                     {"name": c.function.name, "args": c.function.arguments} for c in calls
                 ],

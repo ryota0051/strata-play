@@ -455,6 +455,13 @@ function renderReplay(run) {
       list.append(el("li", {}, a.error ? el("span", { class: "status-ng" }, "✗") : el("span", { class: "status-ok" }, "✓"),
         actionText(a), a.reward ? el("span", { class: "badge" }, `報酬 ${a.reward}`) : null));
     }
+    if (turn.reasoning) {
+      right.append(el("details", {},
+        el("summary", {}, turn.reasoning_cut ? "推論を見る(✂ 上限で打ち切り)" : "推論を見る"),
+        el("div", { class: "speech" }, turn.reasoning)));
+    } else if (turn.reasoning_tokens) {
+      right.append(el("p", { class: "meta-line" }, "推論の中身はこのログに記録されていません(llm-0002 より前のログ)。"));
+    }
     right.append(list, el("p", { class: "meta-line" },
       `応答 ${fmt(turn.latency_s)} 秒 / プロンプト ${fmt(turn.prompt_tokens)} / 出力 ${fmt(turn.completion_tokens)}(推論 ${fmt(turn.reasoning_tokens)})`));
   }

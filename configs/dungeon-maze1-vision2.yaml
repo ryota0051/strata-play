@@ -1,0 +1,10 @@
+# EXP-004: 大きい迷路(自分から上下左右2マスまでしか見えない)
+game: dungeon
+game_options:
+  map: maze1        # 15×11、最短53手
+  vision: 2         # 5×5 の範囲だけ見える
+  max_steps: 150
+max_turns: 120
+temperature: 0.2
+max_tokens: 8192
+system_prompt: configs/prompts/system.md

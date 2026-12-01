@@ -1,4 +1,7 @@
 game: dungeon
 max_turns: 50
 temperature: 0.2
+# 1ターンの出力の上限(推論を含む)。Strata は推論を「max_tokens − max(max_tokens/4, 512)」で
+# 打ち切るので、小さいと推論が途中で切られる(llm-0002)。EXP-001/002 は 1024(推論は 512 で打ち切り)
+max_tokens: 8192
 system_prompt: configs/prompts/system.md

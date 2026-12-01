@@ -62,6 +62,14 @@ def test_summarize_run():
     assert run["turns"][0]["actions"][0]["error"] == "wall"
 
 
+def test_reasoning_cut():
+    from gen_experiments import reasoning_cut
+
+    assert reasoning_cut(None) is None
+    assert reasoning_cut("経路を考える ... I have thought about this long enough; time to") is True
+    assert reasoning_cut("経路を考えた。南へ進む。") is False
+
+
 def test_old_log_without_observations():
     old = [e for e in EVENTS if e["event"] != "reset"]
     assert summarize_run("logs/x.jsonl", old)["has_observations"] is False
