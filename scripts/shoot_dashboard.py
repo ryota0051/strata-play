@@ -32,7 +32,8 @@ SHOTS: dict[str, tuple[str, int, int]] = {
     "dashboard-list": ("EXP-004&view=list", 1400, 330),
     "exp003-run5-charts": ("EXP-003&run=5&view=charts", 1280, 420),
     "exp004-run1-charts": ("EXP-004&run=1&view=charts", 1280, 420),
-    "exp003-run1-plan": ("EXP-003&run=1&turn=1&view=replay&reasoning=open", 1280, 900),
+    # 推論の "k is at (5,7)" から "Wait let me recount row 5 ... Yes k at (5,9)" までが入る高さ
+    "exp003-run1-plan": ("EXP-003&run=1&turn=1&view=replay&reasoning=open", 1280, 1330),
     "exp004-run7-misread": ("EXP-004&run=7&turn=8&view=replay&reasoning=open", 1280, 900),
     "exp004-run4-notool": ("EXP-004&run=4&turn=5&view=replay", 1280, 520),
 }

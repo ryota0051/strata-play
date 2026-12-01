@@ -54,6 +54,8 @@ sequenceDiagram
 
 ## 図3: 推論の上限(answer_room)
 
+記事では、この図の代わりに積み上げの帯の図 `article/images/token-budget.png`(元は `figures/token-budget.html`)を使う。入力と出力、推論と回答の内訳が一目で分かるため。
+
 ```mermaid
 flowchart LR
     M["max_tokens"] --> R["推論の上限<br/>= max_tokens − max(max_tokens ÷ 4, 512)"]

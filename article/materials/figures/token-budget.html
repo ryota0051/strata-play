@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>トークンの内訳</title>
+<!--
+  記事5章の図。1回のリクエスト(1ターン)のトークンの内訳を積み上げの帯で示す。
+  数値の出典: コンテキスト長は /v1/models の値、入力の最大は experiments/experiments.json(EXP-004)、
+  推論の上限は docs/llm/decisions/llm-0002-max-tokens.md。
+  PNG にする: uv run python scripts/render_figures.py
+-->
+<style>
+  :root {
+    --ink: #0b0b0b; --ink-2: #52514e; --muted: #7a7974; --line: #dcdbd6;
+    --input: #2a78d6; --reasoning: #eb6834; --answer: #1baf7a; --free: #e6e5e0;
+  }
+  body { margin: 0; background: #fff; color: var(--ink);
+         font: 15px/1.5 "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+  .fig { width: 960px; padding: 28px 32px; box-sizing: border-box; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--ink-2); margin: 0 0 24px; }
+  .row { margin-bottom: 26px; }
+  .label { font-weight: 600; margin-bottom: 6px; }
+  .label span { font-weight: 400; color: var(--ink-2); margin-left: 8px; }
+  .bar { display: flex; height: 44px; border-radius: 6px; overflow: hidden; gap: 2px; background: #fff; }
+  .seg { display: flex; align-items: center; justify-content: center; color: #fff;
+         font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .seg.free { background: var(--free); color: var(--ink-2); font-weight: 400; }
+  .seg.input { background: var(--input); }
+  .seg.reasoning { background: var(--reasoning); }
+  .seg.answer { background: var(--answer); }
+  .seg.out { background: #6a6964; }
+  .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .zoom { margin: 4px 0 22px 0; color: var(--muted); font-size: 13px; }
+  .notes { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; color: var(--ink); }
+  .notes li { margin-bottom: 4px; }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="fig">
+  <h1>1ターンのリクエストのトークンの内訳</h1>
+  <p class="sub">エージェントは毎ターン、それまでの会話全体を入力として送り直す</p>
+
+  <div class="row">
+    <div class="label">コンテキスト長 131,072<span>= 会話全体(入力)+ そのターンの出力(max_tokens 8,192)。会話全体の長さの上限</span></div>
+    <div class="bar">
+      <!-- 入力 37,153(EXP-004 で最も長かった最後のターン)/ 出力 8,192 / 空き 85,727 -->
+      <div class="seg input" style="flex: 37153">会話全体 最大 37,153</div>
+      <div class="seg out" style="flex: 8192">出力</div>
+      <div class="seg free" style="flex: 85727">空き</div>
+    </div>
+    <div class="scale"><span>0</span><span>131,072</span></div>
+  </div>
+
+  <p class="zoom">▼ 出力(max_tokens)の中身を拡大。1ターンの推論も回答も、ここに入る</p>
+
+  <div class="row">
+    <div class="label">max_tokens = 1,024 のとき<span>実験1</span></div>
+    <div class="bar">
+      <div class="seg reasoning" style="flex: 512">推論 最大 512</div>
+      <div class="seg answer" style="flex: 512">回答用に残す 512</div>
+    </div>
+    <div class="scale"><span>0</span><span>1,024</span></div>
+  </div>
+
+  <div class="row">
+    <div class="label">max_tokens = 8,192 のとき<span>実験2・3</span></div>
+    <div class="bar">
+      <div class="seg reasoning" style="flex: 6144">推論 最大 6,144</div>
+      <div class="seg answer" style="flex: 2048">回答用に残す 2,048</div>
+    </div>
+    <div class="scale"><span>0</span><span>8,192</span></div>
+  </div>
+
+  <ul class="notes">
+    <li><span class="key" style="background: var(--reasoning)"></span>推論が上限に達すると、Strata が推論を締めくくって回答に移る(answer_room)。回答用の分は「max_tokens の4分の1、最低 512」</li>
+    <li><span class="key" style="background: var(--input)"></span>会話全体はターンごとに長くなり、コンテキスト長を超えると続けられない。出力の上限(max_tokens)は毎ターン数え直す</li>  </ul>
+</div>
+</body>
+</html>
