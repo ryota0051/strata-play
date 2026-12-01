@@ -2,6 +2,7 @@
 
 - .py: ruff format と ruff check --fix。直せない指摘は Claude に返す
 - docs/ と experiments/ の .md: 目次を再生成し、frontmatter の不足を Claude に返す
+- experiments/EXP-*.md: experiments.json を再生成する
 
 説明: docs/harness/hooks.md
 """
@@ -39,6 +40,12 @@ def main() -> int:
         r = run([sys.executable, "scripts/gen_index.py"], project)
         if r.returncode != 0:
             print(f"[after_edit] 文書の確認で問題がありました:\n{r.stdout}", file=sys.stderr)
+            return 2
+
+    if path.suffix == ".md" and rel.startswith("experiments/EXP-"):
+        r = run([sys.executable, "scripts/gen_experiments.py"], project)
+        if r.returncode != 0:
+            print(f"[after_edit] 実験ノートの確認で問題がありました:\n{r.stdout}", file=sys.stderr)
             return 2
     return 0
 

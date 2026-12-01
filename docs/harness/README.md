@@ -18,5 +18,6 @@ not_here: アプリのコードや実験の内容
 |---|---|
 | [エージェントとスキル](agents-and-skills.md) | 用意したサブエージェントとスキルの役割と使いどころ。定義の正は .claude/agents/ と .claude/skills/ |
 | [文書の書き方](doc-rules.md) | SSOT、領域の分け方、frontmatter、目次の生成、ADR と作業記録の使い分け |
+| [実験管理画面](experiments-dashboard.md) | experiments.json の生成の仕組みと、dashboard.html の開き方と使い方 |
 | [hooks と権限](hooks-and-permissions.md) | 何を止め、何を自動化しているか。設定の正は .claude/settings.json と .claude/hooks/ |
 <!-- index:end -->

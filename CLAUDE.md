@@ -40,6 +40,8 @@ uv run python scripts/check_server.py      # Strata の疎通確認
 uv run strata-play --game dungeon          # 1エピソード実行
 uv run python scripts/replay.py runs/<file>.jsonl
 uv run python scripts/gen_index.py         # 目次の生成
+uv run python scripts/gen_experiments.py   # experiments.json の生成
+uv run python -m http.server 8765 -d experiments   # 実験管理画面 → http://127.0.0.1:8765/dashboard.html
 ```
 
 ## スキルとエージェント

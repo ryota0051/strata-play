@@ -12,8 +12,11 @@ summary: runs/*.jsonl の各イベントの項目
 | event | 主な項目 |
 |---|---|
 | meta | game, model, base_url, temperature, max_turns, started_at |
+| reset | observation(初期状態) |
 | llm | turn, content, tool_calls, latency_s, usage |
-| step | turn, action, args, reward, done, info(error があれば失敗) |
+| step | turn, action, args, reward, done, info(error があれば失敗), observation(行動後の状態) |
 | summary | turns, done, total_reward, tool_errors |
 
-再生: `uv run python scripts/replay.py runs/<file>.jsonl`
+reset と step の observation は 2026-12-01 に追加しました(agent-0002)。それより前のログにはありません。
+
+再生: `uv run python scripts/replay.py runs/<file>.jsonl`、または実験管理画面(`experiments/dashboard.html`)。

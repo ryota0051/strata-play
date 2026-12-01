@@ -10,6 +10,9 @@ import json
 import re
 import sys
 
+# 書き込みを止めるログのディレクトリ(パスの一部として現れる runs/ と experiments/logs/)
+LOG_DIRS = r"(?<![\w-])(runs|experiments[\\/]logs)[\\/]"
+
 RULES: list[tuple[str, str]] = [
     # (正規表現, 止める理由)
     (r"\brm\s+(-\w*r\w*f|-\w*f\w*r)\b", "rm -rf は使えません。消す対象を個別に指定してください。"),
@@ -37,9 +40,18 @@ RULES: list[tuple[str, str]] = [
         r"(cat|type|Get-Content|gc|less|more|head|tail)\s+[^|;&]*\.env(?!\.example\b)(\.[\w-]+)?(\s|$|[\"'])",
         ".env の中身は読みません。必要な変数名は .env.example を見てください。",
     ),
+    # 実行ログへの書き込み。書き込み先がログのパスのときだけ止める(読むだけのコマンドは通す)
     (
-        r"runs[\\/][^\s]*\.jsonl[^|]*(>|Set-Content|Out-File|sed\s+-i)",
-        "runs/ の実行ログは編集しません。",
+        r">{1,2}\s*[\"']?[^\s|;&<>\"']*" + LOG_DIRS,
+        "実行ログ(runs/、experiments/logs/)へのリダイレクトは禁止です。",
+    ),
+    (
+        r"\b(Set-Content|Add-Content|Out-File|Clear-Content|tee)\b[^|;&]*?" + LOG_DIRS,
+        "実行ログ(runs/、experiments/logs/)は編集しません。",
+    ),
+    (
+        r"\bsed\s+(-\w*\s+)*-i[^|;&]*?" + LOG_DIRS,
+        "実行ログ(runs/、experiments/logs/)は編集しません。",
     ),
 ]
 

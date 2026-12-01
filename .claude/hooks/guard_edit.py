@@ -14,6 +14,10 @@ from pathlib import PurePath
 PROTECTED = {
     "runs/": "runs/ の実行ログは実験の記録なので編集しません。",
     "experiments/logs/": "experiments/logs/ のログは実験ノートの根拠なので編集しません。",
+    "experiments/experiments.json": (
+        "experiments.json は自動生成です。実験ノートの frontmatter を直して "
+        "uv run python scripts/gen_experiments.py を実行してください。"
+    ),
     ".env": ".env は編集しません。変数を足すときは .env.example を更新してください。",
     "uv.lock": "uv.lock は手で編集しません。uv add / uv lock を使ってください。",
     ".venv/": ".venv は編集しません。",

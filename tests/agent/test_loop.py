@@ -34,3 +34,7 @@ def test_scripted_llm_clears_dungeon():
     assert summary.done and summary.total_reward == 1.0
     assert summary.tool_errors == 0
     assert events[-1]["event"] == "summary"
+    # 再生用に、初期状態と各ステップの観測が記録される
+    assert events[0]["event"] == "reset" and "@" in events[0]["observation"]
+    steps = [e for e in events if e["event"] == "step"]
+    assert all("observation" in e for e in steps)

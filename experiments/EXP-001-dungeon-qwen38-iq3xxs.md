@@ -2,6 +2,17 @@
 title: EXP-001 dungeon / Qwen3.8 IQ3_XXS / 既定設定
 summary: 既定のマップを最短の15ターンでクリア。ツールエラー0、平均応答0.90秒
 date: 2026-12-01
+id: EXP-001
+status: done
+game: dungeon
+model: qwen3.8-flash-next-iq3_xxs
+conditions:
+  map: default
+  temperature: 0.2
+  max_turns: 50
+  prompt: configs/prompts/system.md
+logs:
+  - logs/20261201-162313_dungeon.jsonl
 ---
 
 # EXP-001 dungeon / Qwen3.8 IQ3_XXS / 既定設定
@@ -10,27 +21,19 @@ date: 2026-12-01
 
 雛形のダンジョンとエージェントのループが、Strata 経由で最後まで動くかを確かめる。あわせて、ツール呼び出しの正確さと応答時間のおおよその値を知る。
 
-## 条件
+## 条件の補足
 
 - 環境: [docs/llm/environment.md](../docs/llm/environment.md) のとおり
-- モデル / 量子化: Qwen3.8-Flash-Next IQ3_XXS(`qwen3.8-flash-next-iq3_xxs`)
-- ゲーム / 設定: dungeon の既定のマップ(`DEFAULT_MAP`)、temperature 0.2、max_turns 50
-- プロンプト: `configs/prompts/system.md`
-- 回数: 1
+- マップは `DEFAULT_MAP`(`src/strata_play/games/dungeon/game.py`)
+- このログは観測の記録(agent-0002)より前のため、実験管理画面で再生できない
 
 ## 結果
 
-| 回 | クリア | ターン数 | ツールエラー | 平均応答時間 | ログ |
-|---|---|---|---|---|---|
-| 1 | ○(報酬 1.0) | 15 | 0 | 0.90 秒(1ターン目を除くと 0.66 秒、最大 4.27 秒) | [logs/20261201-162313_dungeon.jsonl](logs/20261201-162313_dungeon.jsonl) |
+数値は実験管理画面(`experiments/experiments.json`)を参照。
 
-- 合計時間は約 13.5 秒、総トークンは 35,089(プロンプト 33,400、出力 1,689)。
 - 全ターンで move を1回ずつ呼んだ。1ターンに複数の呼び出しはなく、壁にぶつかることもなかった。
 - 経路は S,S,S,S,E,E,E,E,E,E,N,N,S,S,E。左端を南に下り、下の通路を東へ進んで鍵を取り、扉から出た。テストの手順(上を回る経路)とは別だが、同じく最短の15手。
-
-### プロンプトのトークン数
-
-1ターン目の 465 から、1ターンごとに約150ずつ増え、15ターン目で 3,427 になった。増えた分はおおむね「前のターンの出力とツールの結果(約90トークン)」に当たる。
+- プロンプトのトークン数は1ターンごとにほぼ一定の量ずつ増えた。増えた分はおおむね「前のターンの出力とツールの結果」に当たる。
 
 ## 気づき
 

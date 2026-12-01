@@ -35,9 +35,11 @@ def run_episode(
 ) -> EpisodeSummary:
     log = log or (lambda _event: None)
     tools = to_openai_tools(game.tools())
+    initial = game.reset()
+    log({"event": "reset", "observation": initial})
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": f"ゲーム開始。現在の状態:\n{game.reset()}"},
+        {"role": "user", "content": f"ゲーム開始。現在の状態:\n{initial}"},
     ]
     total_reward = 0.0
     tool_errors = 0
@@ -84,6 +86,7 @@ def run_episode(
                     "reward": step.reward,
                     "done": step.done,
                     "info": step.info,
+                    "observation": step.observation,
                 }
             )
             messages.append({"role": "tool", "tool_call_id": call.id, "content": step.observation})

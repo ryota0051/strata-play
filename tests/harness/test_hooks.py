@@ -36,6 +36,24 @@ def run_hook(name: str, payload: dict) -> subprocess.CompletedProcess:
         ("uv add httpx", False),
         ("git status", False),
         ("echo 日本語のコマンド", False),
+        # 実行ログへの書き込みは止める
+        ("echo x > runs/a.jsonl", True),
+        ("echo x >> experiments/logs/a.jsonl", True),
+        ('echo x > "C:/work/runs/a.jsonl"', True),
+        ("Set-Content runs\\a.jsonl 'x'", True),
+        ("'x' | Out-File experiments\\logs\\a.jsonl", True),
+        ("sed -i 's/a/b/' runs/a.jsonl", True),
+        ("echo x | tee runs/a.jsonl", True),
+        # 読むだけのコマンドは、後ろに > があっても通す(以前の誤検知)
+        ("uv run python s.py runs/a.jsonl > out.txt", False),
+        (
+            "python - <<'EOF'\nopen('runs/a.jsonl').read()\nEOF\n"
+            "cat > .claude/launch.json <<'X'\n{}\nX",
+            False,
+        ),
+        ("cat >> worklog/x.md <<'EOF'\nログは runs/a.jsonl にある\nEOF", False),
+        ("cp runs/a.jsonl experiments/logs/", False),
+        ("uv run python scripts/replay.py runs/a.jsonl", False),
     ],
 )
 def test_guard_command(command, blocked):
@@ -49,6 +67,7 @@ def test_guard_command(command, blocked):
         ("runs/a.jsonl", "x", True),
         ("experiments/logs/a.jsonl", "x", True),
         ("experiments/EXP-001-x.md", "本文", False),
+        ("experiments/experiments.json", "{}", True),
         (".env", "A=1", True),
         (".env.local", "A=1", True),
         ("uv.lock", "x", True),

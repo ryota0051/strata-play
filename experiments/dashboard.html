@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>実験管理</title>
+<!--
+  実験管理画面。データは experiments.json(scripts/gen_experiments.py が生成)。
+  開き方: uv run python -m http.server 8765 -d experiments → http://127.0.0.1:8765/dashboard.html
+  説明: docs/harness/experiments-dashboard.md
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f4f2;
+  --surface-1: #fcfcfb;
+  --surface-2: #efeeeb;
+  --border: #dcdbd6;
+  --grid: #e6e5e0;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #7a7974;
+  --series-1: #2a78d6;
+  --accent: #2a78d6;
+  --good: #0ca30c;
+  --critical: #d03b3b;
+  --warning: #fab219;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "BIZ UDGothic", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211;
+    --surface-1: #1a1a19;
+    --surface-2: #242422;
+    --border: #3a3936;
+    --grid: #2c2b29;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8e86;
+    --series-1: #3987e5;
+    --accent: #3987e5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211;
+  --surface-1: #1a1a19;
+  --surface-2: #242422;
+  --border: #3a3936;
+  --grid: #2c2b29;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8f8e86;
+  --series-1: #3987e5;
+  --accent: #3987e5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-primary);
+  font: 14px/1.6 system-ui, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+h3 { font-size: 14px; margin: 0 0 8px; color: var(--text-secondary); font-weight: 600; }
+.lead { color: var(--text-secondary); margin: 0 0 20px; }
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-secondary); gap: 2px; }
+select, button {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+td.num, th.num { text-align: right; }
+tbody tr.selectable { cursor: pointer; }
+tbody tr.selectable:hover { background: var(--surface-2); }
+tbody tr.selected { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.empty { color: var(--text-muted); padding: 12px 0; }
+dl.conds { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 0; }
+dl.conds dt { color: var(--text-secondary); }
+dl.conds dd { margin: 0; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .axis text { fill: var(--text-muted); font-size: 11px; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; }
+.chart .marker { fill: var(--series-1); stroke: var(--surface-1); stroke-width: 2; }
+.chart .marker.current { stroke: var(--text-primary); }
+.chart .crosshair { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.tooltip {
+  position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .15); white-space: nowrap; display: none;
+}
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; margin-top: 8px; }
+.replay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.replay-controls input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.replay-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .replay-body { grid-template-columns: 1fr; } }
+pre.obs {
+  margin: 0; padding: 12px; background: var(--surface-2); border-radius: 8px;
+  font-family: var(--mono); font-size: 15px; line-height: 1.35; overflow-x: auto; white-space: pre;
+}
+.speech { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 2.5em; }
+.speech.none { color: var(--text-muted); }
+.actions { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.actions li { font-family: var(--mono); font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.status-ok { color: var(--good); }
+.status-ng { color: var(--critical); }
+.meta-line { color: var(--text-muted); font-size: 12px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.error-box { border-color: var(--critical); }
+code { font-family: var(--mono); font-size: 13px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 24px; margin: 4px 0 16px; }
+.kpi .label { font-size: 12px; color: var(--text-secondary); }
+.kpi .value { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .unit { font-size: 13px; color: var(--text-secondary); margin-left: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>実験管理</h1>
+  <p class="lead">データ: <code>experiments.json</code>(<code>scripts/gen_experiments.py</code> が実験ノートとログから生成)</p>
+
+  <section class="card" id="list-card">
+    <h2>実験の一覧</h2>
+    <div class="filters" id="filters"></div>
+    <div class="table-wrap"><table id="exp-table"></table></div>
+  </section>
+
+  <section id="detail"></section>
+</main>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+"use strict";
+
+const STATUS = {
+  planned: { label: "予定", color: "var(--text-muted)" },
+  running: { label: "実施中", color: "var(--warning)" },
+  done: { label: "実施済み", color: "var(--good)" },
+};
+
+const state = { data: null, filters: { game: "", model: "", status: "" }, selectedId: null, runIndex: 0, turnIndex: 0 };
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) {
+    if (c == null) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}
+
+function fmt(v, digits = 2) {
+  if (v == null) return "—";
+  if (typeof v === "number") return Number.isInteger(v) ? v.toLocaleString("ja-JP") : v.toFixed(digits);
+  return String(v);
+}
+
+function statusBadge(status) {
+  const s = STATUS[status] || { label: status ?? "不明", color: "var(--text-muted)" };
+  return el("span", { class: "badge" }, el("span", { class: "dot", style: `background:${s.color}` }), s.label);
+}
+
+// タイトルの先頭の ID は ID 列と重なるので外す
+function shortTitle(e) {
+  return (e.title || "").replace(/^EXP-\d+\s*/, "");
+}
+
+function clearMark(cleared) {
+  return cleared
+    ? el("span", { class: "status-ok" }, "✓ クリア")
+    : el("span", { class: "status-ng" }, "✗ 未クリア");
+}
+
+// ---------- 一覧 ----------
+function renderFilters() {
+  const exps = state.data.experiments;
+  const box = document.getElementById("filters");
+  box.replaceChildren();
+  const defs = [
+    ["game", "ゲーム", [...new Set(exps.map((e) => e.game))]],
+    ["model", "モデル", [...new Set(exps.map((e) => e.model))]],
+    ["status", "状態", Object.keys(STATUS)],
+  ];
+  for (const [key, label, values] of defs) {
+    const select = el("select", { onchange: (ev) => { state.filters[key] = ev.target.value; renderList(); } },
+      el("option", { value: "" }, "すべて"),
+      (key === "status" ? values : values.filter(Boolean).sort()).map((v) => el("option", { value: v }, key === "status" ? STATUS[v].label : v)));
+    select.value = state.filters[key];
+    box.append(el("label", {}, label, select));
+  }
+}
+
+function filtered() {
+  const f = state.filters;
+  return state.data.experiments.filter((e) =>
+    (!f.game || e.game === f.game) && (!f.model || e.model === f.model) && (!f.status || e.status === f.status));
+}
+
+function renderList() {
+  const table = document.getElementById("exp-table");
+  const rows = filtered();
+  const head = el("thead", {}, el("tr", {},
+    el("th", {}, "ID"), el("th", {}, "タイトル"), el("th", {}, "状態"), el("th", {}, "ゲーム"), el("th", {}, "モデル"),
+    el("th", { class: "num" }, "回数"), el("th", { class: "num" }, "クリア率"), el("th", { class: "num" }, "平均ターン"),
+    el("th", { class: "num" }, "平均エラー"), el("th", { class: "num" }, "平均応答(秒)")));
+  const body = el("tbody");
+  if (!rows.length) body.append(el("tr", {}, el("td", { colspan: "10", class: "empty" }, "条件に合う実験はありません")));
+  for (const e of rows) {
+    const a = e.aggregate;
+    const tr = el("tr", { class: "selectable" + (e.id === state.selectedId ? " selected" : ""), tabindex: "0",
+      onclick: () => select(e.id), onkeydown: (ev) => { if (ev.key === "Enter") select(e.id); } },
+      el("td", {}, e.id), el("td", {}, shortTitle(e)), el("td", {}, statusBadge(e.status)), el("td", {}, e.game), el("td", {}, e.model),
+      el("td", { class: "num" }, fmt(a?.runs ?? 0)),
+      el("td", { class: "num" }, a ? `${Math.round(a.clear_rate * 100)}%` : "—"),
+      el("td", { class: "num" }, fmt(a?.turns_mean, 1)),
+      el("td", { class: "num" }, fmt(a?.tool_errors_mean, 1)),
+      el("td", { class: "num" }, fmt(a?.latency_mean_s)));
+    body.append(tr);
+  }
+  table.replaceChildren(head, body);
+}
+
+function select(id) {
+  state.selectedId = id;
+  state.runIndex = 0;
+  state.turnIndex = 0;
+  try { history.replaceState(null, "", "#" + id); } catch (_) { /* file:// など */ }
+  renderList();
+  renderDetail();
+}
+
+// ---------- 詳細 ----------
+function current() {
+  return state.data.experiments.find((e) => e.id === state.selectedId);
+}
+
+function renderDetail() {
+  const box = document.getElementById("detail");
+  const e = current();
+  if (!e) { box.replaceChildren(); return; }
+
+  const conds = el("dl", { class: "conds" },
+    Object.entries(e.conditions || {}).flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, typeof v === "object" ? JSON.stringify(v) : String(v))]));
+
+  const info = el("section", { class: "card" },
+    el("h2", {}, `${e.id} ${shortTitle(e)}`),
+    el("p", { class: "lead" }, e.summary || ""),
+    el("div", { class: "grid2" },
+      el("div", {}, el("h3", {}, "条件"), conds),
+      el("div", {}, el("h3", {}, "実験ノート"), el("p", {}, el("code", {}, `experiments/${e.note}`)),
+        el("p", { class: "meta-line" }, `状態: ${STATUS[e.status]?.label ?? e.status} / 日付: ${e.date ?? "—"}`))));
+
+  const parts = [info];
+  if (!e.runs.length) {
+    parts.push(el("section", { class: "card" }, el("p", { class: "empty" }, "まだ実行していません。実施したら実験ノートの logs にログを足してください。")));
+    box.replaceChildren(...parts);
+    return;
+  }
+
+  // 回(ログ)の一覧
+  const runTable = el("table", {},
+    el("thead", {}, el("tr", {}, el("th", {}, "回"), el("th", {}, "結果"), el("th", { class: "num" }, "ターン"),
+      el("th", { class: "num" }, "ツールエラー"), el("th", { class: "num" }, "平均応答(秒)"), el("th", { class: "num" }, "最大応答(秒)"),
+      el("th", { class: "num" }, "合計(秒)"), el("th", { class: "num" }, "プロンプト"), el("th", { class: "num" }, "出力"), el("th", {}, "ログ"))),
+    el("tbody", {}, e.runs.map((r, i) => el("tr", {
+      class: "selectable" + (i === state.runIndex ? " selected" : ""), tabindex: "0",
+      onclick: () => { state.runIndex = i; state.turnIndex = 0; renderDetail(); } },
+      el("td", {}, i + 1), el("td", {}, clearMark(r.result.cleared)), el("td", { class: "num" }, fmt(r.result.turns)),
+      el("td", { class: "num" }, fmt(r.result.tool_errors)), el("td", { class: "num" }, fmt(r.result.latency_mean_s)),
+      el("td", { class: "num" }, fmt(r.result.latency_max_s)), el("td", { class: "num" }, fmt(r.result.latency_total_s, 1)),
+      el("td", { class: "num" }, fmt(r.result.prompt_tokens)), el("td", { class: "num" }, fmt(r.result.completion_tokens)),
+      el("td", {}, el("code", {}, r.log))))));
+  parts.push(el("section", { class: "card" }, el("h2", {}, "回ごとの結果"), el("div", { class: "table-wrap" }, runTable)));
+
+  const run = e.runs[state.runIndex];
+  parts.push(renderRun(run));
+  box.replaceChildren(...parts);
+}
+
+function renderRun(run) {
+  const r = run.result;
+  const kpi = (label, value, unit) => el("div", { class: "kpi" }, el("div", { class: "label" }, label),
+    el("div", { class: "value" }, value, unit ? el("span", { class: "unit" }, unit) : null));
+  const kpis = el("div", { class: "kpis" },
+    kpi("結果", clearMark(r.cleared)), kpi("ターン", fmt(r.turns)), kpi("ツールエラー", fmt(r.tool_errors)),
+    kpi("平均応答", fmt(r.latency_mean_s), "秒"), kpi("推論トークン", fmt(r.reasoning_tokens)));
+
+  const charts = el("div", { class: "grid2" },
+    chartBlock("応答時間(秒)", run.turns.map((t) => [t.turn, t.latency_s]), (v) => `${fmt(v)} 秒`),
+    chartBlock("プロンプトのトークン数", run.turns.map((t) => [t.turn, t.prompt_tokens]), (v) => `${fmt(v)} トークン`));
+
+  const table = el("table", {},
+    el("thead", {}, el("tr", {}, el("th", { class: "num" }, "ターン"), el("th", { class: "num" }, "応答(秒)"), el("th", { class: "num" }, "プロンプト"),
+      el("th", { class: "num" }, "出力"), el("th", { class: "num" }, "推論"), el("th", { class: "num" }, "キャッシュ"), el("th", {}, "行動"))),
+    el("tbody", {}, run.turns.map((t) => el("tr", {},
+      el("td", { class: "num" }, t.turn), el("td", { class: "num" }, fmt(t.latency_s)), el("td", { class: "num" }, fmt(t.prompt_tokens)),
+      el("td", { class: "num" }, fmt(t.completion_tokens)), el("td", { class: "num" }, fmt(t.reasoning_tokens)), el("td", { class: "num" }, fmt(t.cached_tokens)),
+      el("td", {}, t.actions.map((a) => actionText(a)).join(" / ") || "(ツールなし)")))));
+
+  return el("section", {},
+    el("section", { class: "card" }, el("h2", {}, `${state.runIndex + 1} 回目の推移`), kpis, charts,
+      el("details", {}, el("summary", {}, "数値を表で見る"), el("div", { class: "table-wrap" }, table))),
+    renderReplay(run));
+}
+
+function actionText(a) {
+  const args = a.args && typeof a.args === "object" ? Object.values(a.args).join(",") : (a.args ?? "");
+  return `${a.action}(${args})${a.error ? ` ✗${a.error}` : ""}`;
+}
+
+// ---------- グラフ(単系列の折れ線。ホバーで値を表示) ----------
+function chartBlock(title, points, valueLabel) {
+  const W = 480, H = 200, M = { t: 10, r: 12, b: 26, l: 48 };
+  const pts = points.filter(([, v]) => v != null);
+  const wrap = el("div", { class: "chart" }, el("h3", {}, title));
+  if (!pts.length) { wrap.append(el("p", { class: "empty" }, "データなし")); return wrap; }
+
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const yStep = niceStep(Math.max(...ys) / 4);
+  const yMax = Math.max(yStep, Math.ceil(Math.max(...ys) / yStep) * yStep);
+  const x = (v) => M.l + (xMax === xMin ? (W - M.l - M.r) / 2 : ((v - xMin) / (xMax - xMin)) * (W - M.l - M.r));
+  const y = (v) => H - M.b - (v / yMax) * (H - M.t - M.b);
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${title}のターンごとの推移` });
+  const axis = s("g", { class: "axis" });
+  for (let i = 0; i * yStep <= yMax + 1e-9; i++) {
+    const v = yStep * i;
+    axis.append(s("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: y(v), y2: y(v) }));
+    const t = s("text", { x: M.l - 6, y: y(v) + 4, "text-anchor": "end" });
+    t.textContent = Number.isInteger(v) ? v.toLocaleString("ja-JP") : v.toFixed(1);
+    axis.append(t);
+  }
+  const step = Math.max(1, Math.ceil((xMax - xMin + 1) / 8));
+  for (let v = xMin; v <= xMax; v += step) {
+    const t = s("text", { x: x(v), y: H - 8, "text-anchor": "middle" });
+    t.textContent = v;
+    axis.append(t);
+  }
+  svg.append(axis);
+  svg.append(s("path", { class: "line", d: pts.map(([px, py], i) => `${i ? "L" : "M"}${x(px)},${y(py)}`).join(" ") }));
+  const cross = s("line", { class: "crosshair", y1: M.t, y2: H - M.b, visibility: "hidden" });
+  svg.append(cross);
+  const markers = pts.map(([px, py]) => {
+    const isCurrent = px === state.turnIndex;
+    const m = s("circle", { class: "marker" + (isCurrent ? " current" : ""), cx: x(px), cy: y(py), r: 4 });
+    svg.append(m);
+    return m;
+  });
+
+  // ホバー: 一番近いターンに十字線と値を出す。クリックでそのターンを再生
+  const hit = s("rect", { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: "transparent" });
+  const tip = document.getElementById("tooltip");
+  const nearest = (ev) => {
+    const box = svg.getBoundingClientRect();
+    const sx = ((ev.clientX - box.left) / box.width) * W;
+    let best = 0;
+    pts.forEach((p, i) => { if (Math.abs(x(p[0]) - sx) < Math.abs(x(pts[best][0]) - sx)) best = i; });
+    return best;
+  };
+  hit.addEventListener("pointermove", (ev) => {
+    const i = nearest(ev);
+    cross.setAttribute("x1", x(pts[i][0])); cross.setAttribute("x2", x(pts[i][0])); cross.setAttribute("visibility", "visible");
+    markers.forEach((m, j) => m.setAttribute("r", j === i ? 6 : 4));
+    tip.textContent = `ターン ${pts[i][0]}: ${valueLabel(pts[i][1])}`;
+    tip.style.display = "block";
+    tip.style.left = `${ev.pageX + 12}px`;
+    tip.style.top = `${ev.pageY - 28}px`;
+  });
+  hit.addEventListener("pointerleave", () => {
+    cross.setAttribute("visibility", "hidden");
+    markers.forEach((m) => m.setAttribute("r", 4));
+    tip.style.display = "none";
+  });
+  hit.addEventListener("click", (ev) => { state.turnIndex = pts[nearest(ev)][0]; tip.style.display = "none"; renderDetail(); });
+  hit.style.cursor = "pointer";
+  svg.append(hit);
+  wrap.append(svg);
+  return wrap;
+}
+
+// 目盛りの間隔を 1, 2, 5 × 10^n にそろえる
+function niceStep(v) {
+  if (!(v > 0)) return 1;
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 2, 5, 10].map((m) => m * p).find((m) => m >= v);
+}
+
+// ---------- 再生 ----------
+function renderReplay(run) {
+  const card = el("section", { class: "card" }, el("h2", {}, "ターンごとの再生"));
+  const max = run.turns.length;
+  const ti = Math.min(state.turnIndex, max);
+  const go = (n) => { state.turnIndex = Math.max(0, Math.min(max, n)); renderDetail(); };
+
+  const slider = el("input", { type: "range", min: "0", max: String(max), value: String(ti), "aria-label": "ターン",
+    oninput: (ev) => go(Number(ev.target.value)) });
+  card.append(el("div", { class: "replay-controls" },
+    el("button", { onclick: () => go(ti - 1), ...(ti <= 0 ? { disabled: "" } : {}) }, "← 前"),
+    slider,
+    el("button", { onclick: () => go(ti + 1), ...(ti >= max ? { disabled: "" } : {}) }, "次 →"),
+    el("span", { class: "meta-line" }, ti === 0 ? "開始時点" : `ターン ${ti} / ${max}`)));
+
+  const turn = ti > 0 ? run.turns[ti - 1] : null;
+  let observation;
+  if (!run.has_observations) observation = null;
+  else if (!turn) observation = run.initial_observation;
+  else observation = [...turn.actions].reverse().find((a) => a.observation)?.observation ?? null;
+
+  const left = el("div", {}, el("h3", {}, ti === 0 ? "初期状態" : "行動後の状態"),
+    observation != null ? el("pre", { class: "obs" }, observation)
+      : el("p", { class: "empty" }, "このログには観測が記録されていません(agent-0002 より前のログ)。"));
+
+  const right = el("div", {}, el("h3", {}, "モデルの発言と行動"));
+  if (!turn) {
+    right.append(el("p", { class: "empty" }, "→ で1ターン目へ進みます。"));
+  } else {
+    right.append(el("div", { class: "speech" + (turn.content ? "" : " none") }, turn.content || "(発言なし)"));
+    const list = el("ul", { class: "actions" });
+    if (!turn.actions.length) list.append(el("li", { class: "status-ng" }, "✗ ツールを呼びませんでした"));
+    for (const a of turn.actions) {
+      list.append(el("li", {}, a.error ? el("span", { class: "status-ng" }, "✗") : el("span", { class: "status-ok" }, "✓"),
+        actionText(a), a.reward ? el("span", { class: "badge" }, `報酬 ${a.reward}`) : null));
+    }
+    right.append(list, el("p", { class: "meta-line" },
+      `応答 ${fmt(turn.latency_s)} 秒 / プロンプト ${fmt(turn.prompt_tokens)} / 出力 ${fmt(turn.completion_tokens)}(推論 ${fmt(turn.reasoning_tokens)})`));
+  }
+  card.append(el("div", { class: "replay-body" }, left, right));
+  return card;
+}
+
+document.addEventListener("keydown", (ev) => {
+  if (!current() || ev.target.closest("select, input")) return;
+  if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+    const run = current().runs[state.runIndex];
+    if (!run) return;
+    state.turnIndex = Math.max(0, Math.min(run.turns.length, state.turnIndex + (ev.key === "ArrowRight" ? 1 : -1)));
+    renderDetail();
+  }
+});
+
+// ---------- 読み込み ----------
+async function load() {
+  try {
+    const res = await fetch("experiments.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state.data = await res.json();
+  } catch (err) {
+    document.getElementById("list-card").replaceWith(el("section", { class: "card error-box" },
+      el("h2", {}, "experiments.json を読み込めませんでした"),
+      el("p", {}, "HTML ファイルを直接開くと、ブラウザの制限で読み込めません。プロジェクトのフォルダで次を実行し、表示された URL を開いてください。"),
+      el("pre", { class: "obs" }, "uv run python -m http.server 8765 -d experiments\nhttp://127.0.0.1:8765/dashboard.html"),
+      el("p", { class: "meta-line" }, String(err))));
+    return;
+  }
+  renderFilters();
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  const exps = state.data.experiments;
+  state.selectedId = exps.some((e) => e.id === fromHash) ? fromHash : exps.at(-1)?.id ?? null;
+  renderList();
+  renderDetail();
+}
+load();
+</script>
+</body>
+</html>
