@@ -61,4 +61,4 @@
 
 ## ライセンス
 
-MIT。ただし `.claude/skills/yomiyasu/` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)(MIT)の複製です。
+MIT。ただし `.claude/skills/yomiyasu/` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)(MIT)の複製で、そのディレクトリにある LICENSE と UNICODE-LICENSE.txt に従います。

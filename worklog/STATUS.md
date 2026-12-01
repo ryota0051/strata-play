@@ -9,7 +9,7 @@
 ## 次にやること
 
 1. 記事の枠組みは作成済み(`article/outline.md`)。材料はほぼそろった。残りは記事の管理方法(TODO-6)の判断
-2. リポジトリを公開する(project-0003)。LICENSE(MIT)と公開用の README は作成済み。コミットのメールアドレスは GitHub の noreply に変更済み(このリポジトリの git config と既存のコミット)。残り: GitHub にリポジトリを作って push、記事に URL を記入
+2. リポジトリは公開済み: https://github.com/ryota0051/strata-play(project-0003)。コミットの作者は noreply アドレス
 2. 本文を `article/draft.md` に書く
 3. (拡張)画像で盤面を渡す実験(EXP-005)。記事の最後の章か続編
 

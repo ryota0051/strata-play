@@ -94,7 +94,7 @@
 
 ### 付録B. リポジトリ
 
-- 公開する(project-0003)。URL は公開後に記入(TODO-5)
+- 公開済み: https://github.com/ryota0051/strata-play (project-0003)
 - 記事には要点のコード(チャットの最小例、ツール定義、ループの核心)だけを載せ、全体はリポジトリへのリンクにする
 
 ## TODO(材料が足りないもの)
@@ -105,7 +105,7 @@
 | ~~TODO-2~~ | 済み: 実験管理画面のスクショ6枚(`article/images/`) | 6、7 |
 | ~~TODO-3~~ | 済み: 構成図、1ターンの流れ図、推論の上限の図(`article/materials/diagrams.md`) | 3、5 |
 | ~~TODO-4~~ | 済み: 生成速度は約150トークン/秒(同上) | 1、2 |
-| TODO-5 | 公開する(project-0003)。公開前の作業(コミットのメールアドレス、ライセンス、README)を済ませて URL を記入 | 付録B |
+| ~~TODO-5~~ | 済み: https://github.com/ryota0051/strata-play で公開 | 付録B |
 | TODO-6 | 記事の管理方法(Qiita CLI の `public/` か、`article/` のままか) | 全体 |
 
 ## 書くときのルール
